@@ -1,0 +1,307 @@
+ClrHome
+9.8→G
+Lbl 0
+Menu("FORCE SOLVER","1 BLOCK+FRICTION",A,"2 BLOCKS LINKED",B,"TABLE+HANGING",C,"FIND MUK TBL+HNG",D,"ATWOOD 2 HANGING",E,"MORE TOOLS",M,"QUIT",Q)
+Lbl M
+Menu("MORE","JUST STARTS MOVE",F,"FIND MUK 1 BLOCK",H,"INCLINE+FRICTION",I,"SET G VALUE",J,"HELP",K,"BACK",0)
+Lbl A
+ClrHome
+Disp "1 BLOCK, F AT AN ANGLE","ANGLE: 0=HORIZONTAL","NEG ANGLE=PUSH DOWNWARD","MUS/MUK: 0 IF NOT GIVEN"
+Input "MASS KG=",M
+Input "FORCE N=",F
+Input "ANGLE DEG=",θ
+Input "MUS STATIC=",S
+Input "MUK KINETIC=",K
+M*G→W
+F*cos(θ°)→X
+F*sin(θ°)→Y
+W-Y→R
+0→Z
+ClrHome
+Output(1,1,"FG=M*G=")
+Output(1,8,round(W,4))
+Output(2,1,"FX=F*COS(θ)=")
+Output(2,13,round(X,4))
+Output(3,1,"FY=F*SIN(θ)=")
+Output(3,13,round(Y,4))
+Output(4,1,"FN=FG-FY=")
+Output(4,10,round(R,4))
+If R<0
+Then
+1→Z
+Output(6,1,"FN<0: BOX LIFTS OFF FLOOR")
+End
+If Z=0 and S>0
+Then
+S*R→Q
+cos(θ°)+S*sin(θ°)→D
+Output(5,1,"FSMAX=MUS*FN=")
+Output(5,14,round(Q,4))
+If X≤Q
+Then
+1→Z
+Output(6,1,"FX≤FSMAX: DOES NOT MOVE")
+Output(7,1,"FS=FX  A=0")
+If D>0
+Then
+Output(8,1,"MIN F TO START=")
+Output(8,16,round(S*W/D,4))
+Output(9,1,"(NEED F GREATER THAN THIS)")
+Else
+Output(8,1,"CAN NEVER START (JAMS)")
+End
+Else
+Output(6,1,"FX>FSMAX: IT MOVES")
+End
+End
+Output(10,1,"ENTER=NEXT")
+Pause
+If Z=0
+Then
+K*R→Q
+(X-Q)/M→A
+ClrHome
+Output(1,1,"FK=MUK*FN=")
+Output(1,11,round(Q,4))
+Output(2,1,"FNET=FX-FK=")
+Output(2,12,round(X-Q,4))
+Output(3,1,"A=FNET/M=")
+Output(3,10,round(A,4))
+Output(4,1,"(M/S²)")
+If A<0
+Then
+Output(6,1,"A<0: SLOWING DOWN")
+Output(7,1,"(IF AT REST, STAYS PUT)")
+End
+Output(10,1,"ENTER=MENU")
+Pause
+End
+Goto 0
+Lbl B
+ClrHome
+Disp "2 BLOCKS: STRING/TOUCHING","M1=BLOCK F IS ON","M2=THE OTHER BLOCK","GRAMS: 400G=.4 KG","MUK=0 IF FRICTIONLESS"
+Input "M1 KG=",M
+Input "M2 KG=",N
+Input "FORCE N=",F
+Input "MUK=",K
+M+N→P
+K*P*G→Q
+(F-Q)/P→A
+N*(A+K*G)→T
+ClrHome
+Output(1,1,"MTOT=M1+M2=")
+Output(1,12,round(P,4))
+Output(2,1,"FK=MUK*MTOT*G=")
+Output(2,15,round(Q,4))
+If A<0
+Then
+Output(4,1,"F<FRICTION: NO MOTION")
+Output(5,1,"A=0")
+Else
+Output(3,1,"A=(F-FK)/MTOT=")
+Output(3,15,round(A,4))
+Output(4,1,"T OR FC=M2(A+MUK*G)")
+Output(5,1,"T OR FC=")
+Output(5,9,round(T,4))
+Output(6,1,"ON M2: T-FK2=M2*A")
+Output(7,1,"ON M1: F-T-FK1=M1*A")
+Output(8,1,"IF F WAS ON M2 INSTEAD:")
+Output(9,1,"FC=M1(A+MUK*G)=")
+Output(9,16,round(M*(A+K*G),4))
+End
+Output(10,1,"ENTER=MENU")
+Pause
+Goto 0
+Lbl C
+ClrHome
+Disp "M1 ON TABLE, STRING OVER","PULLEY TO HANGING M2","MUK=0 IF FRICTIONLESS"
+Input "M1 TABLE KG=",M
+Input "M2 HANGING KG=",N
+Input "MUK=",K
+N*G→W
+K*M*G→Q
+ClrHome
+Output(1,1,"FG2=M2*G=")
+Output(1,10,round(W,4))
+Output(2,1,"FK=MUK*M1*G=")
+Output(2,13,round(Q,4))
+If W≤Q
+Then
+Output(4,1,"FG2≤FK: NO ACCELERATION")
+Output(5,1,"A=0  T=M2*G=")
+Output(5,13,round(W,4))
+Else
+(W-Q)/(M+N)→A
+N*(G-A)→T
+Output(3,1,"A=(FG2-FK)/(M1+M2)")
+Output(4,1,"A=")
+Output(4,3,round(A,4))
+Output(5,1,"T=M2(G-A)=")
+Output(5,11,round(T,4))
+Output(7,1,"M1: T-FK=M1*A")
+Output(8,1,"M2: M2*G-T=M2*A")
+End
+Output(10,1,"ENTER=MENU")
+Pause
+Goto 0
+Lbl D
+ClrHome
+Disp "FIND MUK: M1 ON TABLE,","M2 HANGING, ACCEL KNOWN"
+Input "M1 TABLE KG=",M
+Input "M2 HANGING KG=",N
+Input "ACCEL M/S²=",A
+N*(G-A)→T
+T-M*A→Q
+M*G→R
+ClrHome
+Output(1,1,"M2: M2*G-T=M2*A")
+Output(2,1,"T=M2(G-A)=")
+Output(2,11,round(T,4))
+Output(3,1,"M1: T-FK=M1*A")
+Output(4,1,"FK=T-M1*A=")
+Output(4,11,round(Q,4))
+Output(5,1,"FN=M1*G=")
+Output(5,9,round(R,4))
+Output(6,1,"MUK=FK/FN=")
+Output(6,11,round(Q/R,4))
+If Q<0
+Then
+Output(8,1,"FK<0: CHECK YOUR NUMBERS")
+End
+Output(10,1,"ENTER=MENU")
+Pause
+Goto 0
+Lbl E
+ClrHome
+Disp "ATWOOD: M1 AND M2 BOTH","HANG OVER ONE PULLEY"
+Input "M1 KG=",M
+Input "M2 KG=",N
+abs(N-M)*G/(M+N)→A
+2*M*N*G/(M+N)→T
+ClrHome
+Output(1,1,"A=|M2-M1|G/(M1+M2)")
+Output(2,1,"A=")
+Output(2,3,round(A,4))
+Output(3,1,"T=2*M1*M2*G/(M1+M2)")
+Output(4,1,"T=")
+Output(4,3,round(T,4))
+If N>M
+Output(6,1,"M2 GOES DOWN")
+If M>N
+Output(6,1,"M1 GOES DOWN")
+If M=N
+Output(6,1,"BALANCED: A=0")
+Output(10,1,"ENTER=MENU")
+Pause
+Goto 0
+Lbl F
+ClrHome
+Disp "F JUST ENOUGH TO START","THE BOX, THEN IT SLIDES","MASS=0 IF NOT GIVEN"
+Input "MUS=",S
+Input "MUK=",K
+Input "MASS KG=",M
+G*(S-K)→A
+ClrHome
+Output(1,1,"F=FSMAX=MUS*M*G")
+Output(2,1,"FNET=F-FK=(MUS-MUK)*M*G")
+Output(3,1,"A=G(MUS-MUK)=")
+Output(3,14,round(A,4))
+If M>0
+Then
+Output(5,1,"F=MUS*M*G=")
+Output(5,11,round(S*M*G,4))
+Output(6,1,"FK=MUK*M*G=")
+Output(6,12,round(K*M*G,4))
+End
+Output(10,1,"ENTER=MENU")
+Pause
+Goto 0
+Lbl H
+ClrHome
+Disp "FIND MUK: 1 BLOCK PULLED,","ACCEL KNOWN","ANGLE: 0=HORIZONTAL"
+Input "MASS KG=",M
+Input "FORCE N=",F
+Input "ANGLE DEG=",θ
+Input "ACCEL M/S²=",A
+F*cos(θ°)→X
+M*G-F*sin(θ°)→R
+X-M*A→Q
+ClrHome
+Output(1,1,"FX=F*COS(θ)=")
+Output(1,13,round(X,4))
+Output(2,1,"FN=M*G-F*SIN(θ)=")
+Output(2,17,round(R,4))
+Output(3,1,"FX-FK=M*A")
+Output(4,1,"FK=FX-M*A=")
+Output(4,11,round(Q,4))
+Output(5,1,"MUK=FK/FN=")
+Output(5,11,round(Q/R,4))
+Output(10,1,"ENTER=MENU")
+Pause
+Goto 0
+Lbl I
+ClrHome
+Disp "BLOCK ON A RAMP","MUS/MUK: 0 IF NOT GIVEN"
+Input "MASS KG=",M
+Input "RAMP ANGLE DEG=",θ
+Input "MUS STATIC=",S
+Input "MUK KINETIC=",K
+M*G→W
+W*sin(θ°)→X
+W*cos(θ°)→R
+ClrHome
+Output(1,1,"FG=M*G=")
+Output(1,8,round(W,4))
+Output(2,1,"FG PARALLEL=FG*SIN(θ)=")
+Output(3,3,round(X,4))
+Output(4,1,"FN=FG*COS(θ)=")
+Output(4,14,round(R,4))
+0→Z
+If S>0
+Then
+Output(5,1,"FSMAX=MUS*FN=")
+Output(5,14,round(S*R,4))
+If X≤S*R
+Then
+1→Z
+Output(6,1,"STAYS PUT: FS=FG PARALLEL")
+Else
+Output(6,1,"IT SLIDES DOWN")
+End
+Output(7,1,"SLIP ANGLE=TAN^-1(MUS)=")
+Output(8,3,round(tan⁻¹(S)/1°,4))
+End
+Output(10,1,"ENTER=NEXT")
+Pause
+If Z=0
+Then
+K*R→Q
+(X-Q)/M→A
+ClrHome
+Output(1,1,"FK=MUK*FN=")
+Output(1,11,round(Q,4))
+Output(2,1,"A=(FGPAR-FK)/M=")
+Output(3,3,round(A,4))
+Output(4,1,"(DOWN THE RAMP, M/S²)")
+If A<0
+Then
+Output(6,1,"A<0: SLOWING (IF MOVING)")
+End
+Output(10,1,"ENTER=MENU")
+Pause
+End
+Goto 0
+Lbl J
+ClrHome
+Disp "GRAVITY NOW:",G
+Input "NEW G=",G
+Goto 0
+Lbl K
+ClrHome
+Disp "TIPS:","USE KG, N, M/S², DEGREES","400 G = .4 KG","FN=NORMAL  FK=KINETIC FR.","FS=STATIC FRICTION","MUS/MUK=FRICTION COEFF.","T=TENSION FC=CONTACT F"
+Disp "G USED:",G
+Pause
+Goto 0
+Lbl Q
+ClrHome
+Stop
